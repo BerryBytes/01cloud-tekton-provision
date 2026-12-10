@@ -1,6 +1,6 @@
 <!--
 Sync Impact Report
-- Version change: template -> 1.0.0 (initial ratification)
+- Version change: 1.0.0 -> 1.0.1 (PATCH: dependency constraint clarified, private SSH access removed)
 - Principles added: I. Go Toolchain Currency, II. Quality Gates Before Merge,
   III. Test Coverage For Behavior Changes, IV. Explicit Error Handling & Observability,
   V. Open-Source Readiness
@@ -49,8 +49,9 @@ scratch.
   RabbitMQ (AMQP) and Google Cloud Pub/Sub. Realtime logs: WebSocket.
 - Container images are built from the multi-stage `Dockerfile` (lint, test and builder stages,
   then a minimal runtime image). The runtime image MUST NOT contain the Go toolchain or source.
-- Private module access (`github.com/berrybytes/01cloud-store`) uses BuildKit SSH mounts only.
-  Keys MUST NOT be baked into image layers.
+- All dependencies, including `github.com/berrybytes/01cloud-store`, MUST be public modules
+  that resolve through the Go module proxy, so forks and external contributors can build
+  without credentials.
 
 ## Development Workflow
 
@@ -69,4 +70,4 @@ or redefining a principle, MINOR for adding a principle or section, PATCH for cl
 Reviewers MUST check that a change complies with the Core Principles. Any deviation MUST be
 justified in the plan's Complexity Tracking section.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+**Version**: 1.0.1 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10

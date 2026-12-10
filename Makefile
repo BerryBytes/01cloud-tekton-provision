@@ -40,18 +40,13 @@ unit-test-coverage:
 
 .PHONY: lint
 lint:
-	@docker build . --ssh default --target lint
+	@docker build . --target lint
 
 .PHONY: test
 test:
-	@docker build . --ssh default --target test
+	@docker build . --target test
 
 
-.PHONY: prepare
-prepare:
-	export DOCKER_BUILDKIT=1
-	eval `ssh-agent`
-	ssh-add ~/.ssh/id_rsa
 
 .PHONY: test-dev
 test-dev:
@@ -107,5 +102,5 @@ nuke:
 
 build:
 	@echo ">> building $(REPOSITORY)/$(NAME):$(HASH)"
-	@docker build --ssh default -t "$(REPOSITORY)/$(NAME):$(HASH)" .
+	@docker build -t "$(REPOSITORY)/$(NAME):$(HASH)" .
 	#@docker tag "$(REPOSITORY)/$(NAME):$(VERSION)-$(DIRNAME)$(SUFFIX)" "$(REPOSITORY)/$(NAME):$(PARENTDIRNAME)-$(DIRNAME)$(SUFFIX)"

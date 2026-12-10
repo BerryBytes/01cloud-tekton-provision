@@ -9,31 +9,29 @@ on:
       - fixes/**
       - refactor/**
       - test/**
+  pull_request:
+    branches:
+      - develop
+      - main
 
 jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Run GolangCI Lint
         run: |
-          echo "${{ secrets.ACCESS_TOKEN }}" > .id_rsa
-          export DOCKER_BUILDKIT=1 && eval `ssh-agent`
-          chmod 400 .id_rsa
-          ssh-add .id_rsa
-          docker build . --ssh default --target lint 
+          export DOCKER_BUILDKIT=1
+          docker build . --target lint 
 
   test:
     name: Test
     needs: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Run GolangCI Test
         run: |
-          echo "${{ secrets.ACCESS_TOKEN }}" > .id_rsa
-          export DOCKER_BUILDKIT=1 && eval `ssh-agent`
-          chmod 400 .id_rsa
-          ssh-add .id_rsa
-          docker build . --ssh default --target test
+          export DOCKER_BUILDKIT=1
+          docker build . --target test

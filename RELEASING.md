@@ -78,7 +78,7 @@ If CI is unavailable, a maintainer with cluster access can deploy by hand:
 SHA=$(git rev-parse HEAD)
 IMAGE=<registry>/01cloud-service/01cloud-tekton-provision:$SHA
 
-DOCKER_BUILDKIT=1 docker build . --ssh default -t "$IMAGE"
+DOCKER_BUILDKIT=1 docker build . -t "$IMAGE"
 docker push "$IMAGE"
 
 kubectl -n 01cloud-stable set image deployment/01cloud-tekton-provision \

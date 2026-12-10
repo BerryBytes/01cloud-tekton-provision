@@ -30,6 +30,23 @@ Tags always use the form `v1.7.0` (a leading `v`, no dot after it).
 | Staging     | `release/vX.Y.Z` branch         | `01cloud-staging`    |
 | Live        | promoted `release/vX.Y.Z` build | `01cloud-stable`     |
 
+## CI configuration
+
+The build, deploy and promote workflows need these repository settings
+(**Settings → Secrets and variables → Actions**):
+
+| Kind     | Name                 | Value                                                        |
+|----------|----------------------|--------------------------------------------------------------|
+| Variable | `REGISTRY`           | Container registry host (images go to `$REGISTRY/01cloud-service/01cloud-tekton-provision`) |
+| Secret   | `REGISTRY_USERNAME`  | Registry robot/user name with push access                    |
+| Secret   | `REGISTRY_PASSWORD`  | Registry password or token                                   |
+| Secret   | `KUBECONFIG`         | Plain-text kubeconfig for development and live (`01cloud`, `01cloud-stable`) |
+| Secret   | `KUBECONFIG_STAGING` | Plain-text kubeconfig for staging (`01cloud-staging`)        |
+| Secret   | `GOOGLE_CHAT_WEBHOOK`| Optional: release notifications (the notify job never fails the run) |
+
+Use a kubeconfig for a service account scoped to the target namespaces, never a cluster-admin
+kubeconfig. Lint and test need no secrets, so they also run for pull requests from forks.
+
 ## Cutting a release
 
 1. **Freeze**: make sure everything intended for the release is merged into `develop` and CI is green.

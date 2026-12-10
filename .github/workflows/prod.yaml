@@ -3,6 +3,9 @@ name: 4. Promote to Live
 on:
   workflow_dispatch:
 
+env:
+  IMAGE: ${{ vars.REGISTRY }}/01cloud-service/01cloud-tekton-provision:${{ github.sha }}
+
 jobs:
   verify:
     name: Verify branch name
@@ -16,30 +19,37 @@ jobs:
           fi
           echo "Branch is valid with latest commit :: ${{github.sha}}"
 
-      - name: Check Image Tag
-        env: 
-          GCR_CREDENTIAL: ${{ secrets.GCR_CRED }}
+      - name: Log in to registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.REGISTRY }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+      - name: Check image exists
         run: |
-          docker login -u _json_key -p "$(echo $GCR_CREDENTIAL)" https://gcr.io
-          docker pull gcr.io/zerone-devops-labs/01cloud-tekton-provision:${{ github.sha }}
-          echo "Image is valid"
+          docker manifest inspect "$IMAGE" > /dev/null
+          echo "Image $IMAGE is valid"
 
   promote:
     runs-on: ubuntu-latest
     needs: verify
     name: Promote
     steps:
-    - uses: actions-hub/kubectl@master
-      name: Deploy_Branch
-      env:
-        KUBE_CONFIG: ${{ secrets.KUBECONFIG }}
-      with:
-        args: set image deployment/01cloud-tekton-provision 01cloud-tekton-provision=gcr.io/zerone-devops-labs/01cloud-tekton-provision:${{ github.sha }} -n 01cloud-stable
+      - uses: azure/setup-kubectl@v4
+      - name: Update image in 01cloud-stable
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+        run: |
+          printf '%s' "$KUBECONFIG_DATA" > "$RUNNER_TEMP/kubeconfig"
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          kubectl -n 01cloud-stable set image deployment/01cloud-tekton-provision 01cloud-tekton-provision="$IMAGE"
+          kubectl -n 01cloud-stable rollout status deployment/01cloud-tekton-provision --timeout=180s
 
   notify:
     runs-on: ubuntu-latest
     needs: promote
     name: Notify Channel
+    continue-on-error: true
     steps:
     - name: Google Chat Notification
       uses: Co-qn/google-chat-notification@releases/v1

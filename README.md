@@ -77,4 +77,10 @@ live in [`.specify/memory/constitution.md`](.specify/memory/constitution.md). Wi
 use `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` for new features.
 
 ## Contributing
-Berrybytes Organization Member
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching model,
+commit message conventions and required checks.
+
+## Releases
+Releases follow semantic versioning, and container images are tagged with the git commit SHA.
+See [RELEASING.md](RELEASING.md) for the release, deployment and rollback process, and
+[`CHANGELOG/`](CHANGELOG) for release notes.

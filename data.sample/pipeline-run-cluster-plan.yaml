@@ -1,0 +1,8 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: pipelinerun-cluster-plan
+spec:
+  pipelineRef:
+    name: pipeline-cluster-plan
+ 

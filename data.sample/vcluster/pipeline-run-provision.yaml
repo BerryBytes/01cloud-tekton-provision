@@ -1,0 +1,16 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: vcluster-pipeline-run
+spec:
+  pipelineRef:
+    name: vcluster-pipeline
+  workspaces:
+    - name: workspace
+      volumeClaimTemplate:
+       spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi

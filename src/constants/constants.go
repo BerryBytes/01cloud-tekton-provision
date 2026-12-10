@@ -1,0 +1,22 @@
+package constants
+
+const CREATE_CLUSTER = "create-cluster"
+const VALIDATE_CONFIG = "validate-config"
+const VCLUSTER_PROVISION = "vcluster-provision"
+const STOP_WORKFLOW = "stop-workflow"
+
+const (
+	ERROR_CREATE_CONFIG             = 1201
+	ERROR_CREATE_NAMESPACE          = 1202
+	ERROR_CREATE_GCS_SECRET         = 1203
+	ERROR_CREATE_PIPELINE_RESOURCES = 1204
+	ERROR_CREATE_CLUSTER_PLAN       = 1205
+	ERROR_CLUSTER_APPLY             = 1206
+	ERROR_CLUSTER_DESTROY           = 1207
+	ERROR_PACKAGE_INSTALL           = 1208
+	ERROR_PACKAGE_UNINSTALL         = 1209
+	ERROR_PACKAGE_UPDATE            = 1210
+	ERROR_DELETE_LB_TYPE_SERVICE    = 1211
+	ERROR_WATCH_WORKFLOW            = 1212
+	ERROR_VCLUSTER_PROVISION        = 1213
+)

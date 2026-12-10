@@ -1,0 +1,58 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: package-update
+spec:
+  params:
+    - name: kubeconfig
+      description: kubeconfig string
+      type: string
+    - name: helmfile
+      description: helmfile string
+      type: string
+    - name: accessKey
+      description: access key string
+      type: string  
+    - name: secretKey
+      description: secret key string
+      type: string
+    - name: region
+      description: region key string
+      type: string
+    - name: crds
+      description: cred detail
+      type: string
+  steps:
+    - name: package-update
+      image: zeronecloud/helmfile:v2
+      command: [sh, -c]
+      args: 
+        - echo "$(params.kubeconfig)"> kubeconfig;
+          chmod 400 kubeconfig;
+          echo "$(params.helmfile)" > helmfile.yaml;
+          cat helmfile.yaml;
+          echo  "Updating CRDs";
+          for crd in $CRDS; do kubectl create -f $crd; sleep 2; done;
+          helmfile sync
+      workingDir: /src
+      resources:
+        limits:
+          cpu: 500m
+          memory: 512Mi
+        requests:
+          cpu: 10m
+          memory: 12Mi    
+      env:
+      - name: KUBECONFIG
+        value: /src/kubeconfig
+      - name: AWS_ACCESS_KEY_ID 
+        value: $(params.accessKey)
+      - name: AWS_SECRET_ACCESS_KEY
+        value: $(params.secretKey)
+      - name: AWS_DEFAULT_REGION
+        value: $(params.region) 
+      - name: CRDS
+        value: $(params.crds)
+
+
+

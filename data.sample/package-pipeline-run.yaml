@@ -1,0 +1,7 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: package-pipeline-run
+spec:
+  pipelineRef:
+    name: package-pipeline

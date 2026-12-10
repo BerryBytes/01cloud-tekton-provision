@@ -1,0 +1,14 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: package-pipeline
+spec:
+  tasks:
+    - name: package-install
+      taskRef:
+        name: package-install
+      params:
+        - name: kubeconfig
+          value: kubeconfigfile
+        - name: helmfile
+          value: helmfile

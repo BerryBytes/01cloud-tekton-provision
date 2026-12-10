@@ -1,0 +1,31 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: vcluster-pipeline
+spec:
+  workspaces:
+    - name: workspace
+  tasks:
+    - name: vcluster
+      taskRef:
+        name: vcluster-create
+      workspaces:
+        - name: workspace
+          workspace: workspace
+      params:
+        - name: name
+          value: cloud
+        - name: subscription
+          value: 65346b3d-dbfe-42fd-a89f-f6d94bf5ac1b
+        - name: region
+          value: us-east-1
+        - name: update_config_url
+          value: https://api.test.01cloud.dev/cluster/1058
+        - name: vcluster_api_url
+          value: https://zerone-4409-9534.01cloud.com/v1
+        - name: script
+          value: ""
+        - name: zerone_token
+          value: ""
+        - name: vcluster_token
+          value: ""

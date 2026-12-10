@@ -1,0 +1,78 @@
+name: 3. Staging Release
+
+on:
+  push:
+    branches:
+      - release/**
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Run GolangCI Lint
+        run: |
+          echo "${{ secrets.ACCESS_TOKEN }}" > .id_rsa
+          export DOCKER_BUILDKIT=1 && eval `ssh-agent`
+          chmod 400 .id_rsa
+          ssh-add .id_rsa
+          docker build . --ssh default --target lint
+
+  test:
+    name: Test
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Run GolangCI Test
+        run: |
+          echo "${{ secrets.ACCESS_TOKEN }}" > .id_rsa
+          export DOCKER_BUILDKIT=1 && eval `ssh-agent`
+          chmod 400 .id_rsa
+          ssh-add .id_rsa
+          docker build . --ssh default --target test
+
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    name: Build
+    steps:
+    - uses: actions/checkout@v2
+    - name: build_push_branch
+      env:
+        GCR_CREDENTIAL: ${{ secrets.GCR_CRED }}
+      run: |
+             echo 'Docker login'
+             docker login -u _json_key -p "$(echo $GCR_CREDENTIAL)" https://gcr.io
+             echo 'Running build...'
+             touch .env
+             echo "${{ secrets.ACCESS_TOKEN }}" > .id_rsa
+             export DOCKER_BUILDKIT=1 && eval `ssh-agent` && chmod 400 .id_rsa && ssh-add .id_rsa
+             docker build . --ssh default -t gcr.io/zerone-devops-labs/01cloud-tekton-provision:${{ github.sha }}
+             echo 'Pushing Image...'
+             docker push gcr.io/zerone-devops-labs/01cloud-tekton-provision:${{ github.sha }}
+             echo 'Done!'
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    name: Deploy
+    steps:
+    - uses: actions-hub/kubectl@master
+      name: Deploy_Branch
+      env:
+        KUBE_CONFIG: ${{ secrets.KUBECONFIG_STAGING }}
+      with:
+        args: set image deployment/01cloud-tekton-provision 01cloud-tekton-provision=gcr.io/zerone-devops-labs/01cloud-tekton-provision:${{ github.sha }} -n 01cloud-staging
+
+  notify:
+    runs-on: ubuntu-latest
+    needs: deploy
+    name: Notify Channel
+    steps:
+    - name: Google Chat Notification
+      uses: Co-qn/google-chat-notification@releases/v1
+      with:
+        name: Google Chat Notifications
+        url: ${{ secrets.GOOGLE_CHAT_WEBHOOK }}
+        status: ${{ job.status }}

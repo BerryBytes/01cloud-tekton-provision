@@ -1,0 +1,56 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  annotations:
+    tekton.dev/categories: Kubernetes
+    tekton.dev/displayName: EKS Cluster Create
+    tekton.dev/pipelines.minVersion: 0.12.1
+    tekton.dev/platforms: linux/amd64
+    tekton.dev/tags: aws, eks
+  labels:
+    app.kubernetes.io/version: "0.1"
+  name: cluster-destroy
+spec:
+  params:
+  - name: region
+    type: string
+  - name: secretKey
+    type: string
+  - name: accessKey
+    type: string
+  - name: bucket
+    type: string  
+  - name: object
+    type: string  
+  - name: service-account
+    type: string 
+  steps:
+  - name: cluster-destroy
+    image: zeronecloud/zerone-terraform:v13.3
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 10m
+        memory: 12Mi     
+    env:
+    - name: GOOGLE_APPLICATION_CREDENTIALS
+      value: /workspace/credentials.json
+    - name: AWS_ACCESS_KEY_ID
+      value: $(params.accessKey)
+    - name: AWS_SECRET_ACCESS_KEY
+      value: $(params.secretKey)
+    - name: AWS_DEFAULT_REGION
+      value: $(params.region)
+    - name: WORKSPACE
+      value: /workspace
+    script: |
+        #!/bin/sh
+        mkdir $WORKSPACE
+        cd $WORKSPACE
+        echo '$(params.service-account)' > zerone-devops-lab.json
+        /root/google-cloud-sdk/bin/gcloud auth activate-service-account --key-file zerone-devops-lab.json || exit
+        /root/google-cloud-sdk/bin/gsutil cp gs://$(params.bucket)/$(params.object) . || exit
+        tar xzvf $(params.object)
+        terraform init -lock=false && terraform destroy -lock=false -auto-approve

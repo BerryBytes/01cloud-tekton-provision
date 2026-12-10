@@ -1,0 +1,9 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: pipelinerun-cluster-destroy
+spec:
+  pipelineRef:
+    name: pipeline-cluster-destroy
+    
+ 

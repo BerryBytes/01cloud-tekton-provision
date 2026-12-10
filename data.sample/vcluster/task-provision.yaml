@@ -1,0 +1,51 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: vcluster-create
+spec:
+  workspaces:
+    - name: workspace
+  params:
+    - name: name
+      description: Cluster Name
+      default: 01cloud
+    - name: subscription
+      description: Subscription ID
+      default: 65346b3d-dbfe-42fd-a89f-f6d94bf5ac1b
+    - name: region
+      description: Region
+      default: us-east-1
+    - name: vcluster_token
+      description: Bearer Token
+    - name: zerone_token
+      description: cloud Token
+    - name: script
+      description: vcluster script file
+    - name: update_config_url
+      description: update vcluster config to 01cloud cluster
+    - name: vcluster_api_url
+      description: vcluster API url
+  steps:
+    - name: vcluster-create
+      image: badouralix/curl-jq
+      env:
+        - name: NAME
+          value: $(params.name)
+        - name: SUBSCRIPTION_ID
+          value: $(params.subscription)
+        - name: BEARER_TOKEN
+          value: $(params.vcluster_token)
+        - name: REGION
+          value:  $(params.region)
+        - name: CLOUD_TOKEN
+          value: $(params.zerone_token)
+        - name: SCRIPT
+          value: $(params.script)
+        - name: UPDATE_KUBECONFIG_ENDPOINT
+          value: $(params.update_config_url)
+        - name: VCLUSTER_API_URL
+          value: $(params.vcluster_api_url)
+      script: |
+        echo "$SCRIPT" | base64 -d > /workspace/script.sh
+        sh /workspace/script.sh
+

@@ -45,7 +45,31 @@ The build, deploy and promote workflows need these repository settings
 | Secret   | `GOOGLE_CHAT_WEBHOOK`| Optional: release notifications (the notify job never fails the run) |
 
 Use a kubeconfig for a service account scoped to the target namespaces, never a cluster-admin
-kubeconfig. Lint and test need no secrets, so they also run for pull requests from forks.
+kubeconfig. [`deploy/github-deployer-rbac.yaml`](deploy/github-deployer-rbac.yaml) creates one.
+Generate the secret from it (run with cluster-admin access):
+
+```sh
+kubectl apply -f deploy/github-deployer-rbac.yaml
+NS=01cloud-stable
+SERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')
+CA=$(kubectl -n $NS get secret github-deployer-token -o jsonpath='{.data.ca\.crt}')
+TOKEN=$(kubectl -n $NS get secret github-deployer-token -o jsonpath='{.data.token}' | base64 -d)
+cat <<KCFG | gh secret set KUBECONFIG -R BerryBytes/01cloud-tekton-provision
+apiVersion: v1
+kind: Config
+clusters: [{name: cluster, cluster: {server: $SERVER, certificate-authority-data: $CA}}]
+users: [{name: github-deployer, user: {token: $TOKEN}}]
+contexts: [{name: deployer, context: {cluster: cluster, user: github-deployer}}]
+current-context: deployer
+KCFG
+```
+
+For the registry, create a **robot account** with push access to the `01cloud-service` project
+only, and store its name and token as `REGISTRY_USERNAME` / `REGISTRY_PASSWORD`. Never use an
+admin registry account.
+
+Build and deploy jobs only run in `BerryBytes/01cloud-tekton-provision`, so forks never need
+these secrets. Lint and test need no secrets, so they also run for pull requests from forks.
 
 ## Cutting a release
 

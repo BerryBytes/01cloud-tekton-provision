@@ -7,7 +7,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v2"
 	"k8s.io/client-go/discovery"
-	"k8s.io/utils/strings/slices"
+	"slices"
 )
 
 func GetHelmFileWithClusterVersion(helmfile, version string) (string, string, error) {

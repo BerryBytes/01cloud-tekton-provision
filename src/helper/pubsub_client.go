@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"cloud.google.com/go/pubsub"
+	"cloud.google.com/go/pubsub" //nolint:staticcheck // moving to pubsub/v2 is a separate change
 	log "github.com/sirupsen/logrus"
 )
 

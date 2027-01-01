@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	cloud.google.com/go/pubsub v1.52.0
 	github.com/berrybytes/01cloud-store v1.0.0
-	github.com/gorilla/websocket v1.4.2
+	github.com/gorilla/websocket v1.5.3
 	github.com/joho/godotenv v1.4.0
 	github.com/onsi/ginkgo v1.14.0
 	github.com/onsi/gomega v1.20.1
